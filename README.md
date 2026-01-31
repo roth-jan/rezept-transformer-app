@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rezept-Transformer App
 
-## Getting Started
+Eine moderne Next.js-Anwendung zur automatischen Rezeptextraktion aus YouTube-Videos mit KI.
 
-First, run the development server:
+## Features
+
+- **KI-gestützte Rezeptextraktion** - Extrahiert automatisch Zutaten, Mengen und Zubereitungsschritte
+- **User Accounts** - Speichere und verwalte deine Lieblingsrezepte
+- **Moderne UI** - Gebaut mit shadcn/ui und Tailwind CSS
+- **Responsive Design** - Funktioniert auf Desktop und Mobile
+
+## Tech Stack
+
+- **Frontend:** Next.js 14 (App Router), TypeScript, Tailwind CSS, shadcn/ui
+- **Auth & DB:** Supabase (Auth + Postgres)
+- **Video Processing:** Flask API auf Fly.io (yt-dlp, ffmpeg, Gemini AI)
+- **Hosting:** Vercel
+
+## Setup
+
+### 1. Supabase Projekt erstellen
+
+1. Gehe zu [supabase.com](https://supabase.com) und erstelle ein neues Projekt
+2. Kopiere die API-URL und den anon-Key aus den Project Settings
+3. Führe das SQL-Schema aus: Öffne den SQL Editor und führe `supabase-schema.sql` aus
+
+### 2. Umgebungsvariablen konfigurieren
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.local.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fülle die Werte aus:
+- `NEXT_PUBLIC_SUPABASE_URL` - Deine Supabase Projekt-URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Dein Supabase anon-Key
+- `NEXT_PUBLIC_FLASK_API_URL` - URL der Flask API (z.B. https://rezept-transformer.fly.dev)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Installation & Start
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Die App läuft dann auf [http://localhost:3000](http://localhost:3000)
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment auf Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Pushe das Repo zu GitHub
+2. Verbinde das Repo mit Vercel
+3. Setze die Umgebungsvariablen in den Vercel Project Settings
+4. Deploy!
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Projektstruktur
 
-## Deploy on Vercel
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── (auth)/            # Auth Pages (Login, Register)
+│   ├── dashboard/         # Dashboard und Extraktion
+│   ├── recipe/[id]/       # Einzelne Rezeptansicht
+│   └── auth/callback/     # OAuth Callback
+├── components/            # React Komponenten
+│   ├── ui/               # shadcn/ui Komponenten
+│   ├── navbar.tsx        # Navigation
+│   ├── recipe-card.tsx   # Rezept-Karte
+│   └── recipe-extractor.tsx # Video-URL Input
+├── lib/                   # Utility Functions
+│   ├── supabase.ts       # Browser Client
+│   ├── supabase-server.ts # Server Client
+│   └── api.ts            # Flask API Calls
+└── types/                 # TypeScript Types
+    └── recipe.ts
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Endpoints (Flask Backend)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `POST /api/extract` - Rezept aus Video extrahieren
+- `GET /api/progress/:session_id` - SSE Fortschritts-Updates
+- `GET /api/recipes` - Alle Rezepte abrufen
+- `GET /api/recipes/:id` - Einzelnes Rezept abrufen
